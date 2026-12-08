@@ -58,12 +58,16 @@ portfolio/
 
 ---
 
-## 📸 스크린샷 (배포 후 캡처하여 `images/`에 추가)
-> 배포 완료 후 Chrome DevTools(`F12`)를 활용해 아래 3장의 스크린샷을 `images/` 폴더에 저장하면 README에 자동 표시됩니다.
+## 📸 스크린샷
 
-- **데스크톱 화면 (1280px 이상)**: `images/screenshot-desktop.png`
-- **모바일 화면 (375px / 햄버거 메뉴)**: `images/screenshot-mobile.png`
-- **다크 모드 화면**: `images/screenshot-dark.png`
+### 데스크톱 화면 (라이트 모드)
+![데스크톱 라이트 모드](images/screenshot-desktop.png)
+
+### 다크 모드 화면
+![데스크톱 다크 모드](images/screenshot-dark.png)
+
+### 모바일 반응형 화면 (햄버거 메뉴 활성화)
+![모바일 햄버거 메뉴](images/screenshot-mobile.png)
 
 ---
 

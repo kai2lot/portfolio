@@ -56,6 +56,10 @@ const dom = {
 // 1. Theme State -> Render (LocalStorage + prefers-color-scheme Bonus)
 // ============================================================================
 const getInitialTheme = () => {
+  const paramTheme = new URLSearchParams(window.location.search).get('theme');
+  if (paramTheme === 'dark' || paramTheme === 'light') {
+    return paramTheme;
+  }
   const saved = localStorage.getItem(CONFIG.themeStorageKey);
   if (saved === 'dark' || saved === 'light') {
     return saved;
@@ -98,6 +102,11 @@ const renderMenu = () => {
 };
 
 const initNavigation = () => {
+  if (new URLSearchParams(window.location.search).get('menu') === 'open') {
+    appState.isMenuOpen = true;
+    renderMenu();
+  }
+
   dom.hamburger.addEventListener('click', () => {
     appState.isMenuOpen = !appState.isMenuOpen;
     renderMenu();
