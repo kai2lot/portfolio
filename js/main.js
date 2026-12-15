@@ -58,6 +58,9 @@ const dom = {
 
 // ============================================================================
 // 1. Theme State -> Render (LocalStorage + prefers-color-scheme Bonus)
+// 변경 순서: 1) getInitialTheme()로 초기값 결정 (URL -> localStorage -> 시스템 -> light)
+//           2) setTheme()로 appState.theme 갱신 + localStorage 영구 저장
+//           3) renderTheme()로 <html data-theme> 속성·아이콘·ARIA 일괄 반영
 // ============================================================================
 const getInitialTheme = () => {
   const paramTheme = new URLSearchParams(window.location.search).get('theme');
@@ -133,6 +136,10 @@ const initNavigation = () => {
     });
   });
 
+  // 스크롤 계열 동작 통합 제어:
+  // - 60px 이상: 헤더 배경/그림자(.header.scrolled) 전환
+  // - 300px 이상: 스크롤 탑 버튼(.scroll-top.visible) 노출
+  // - 섹션 진입(threshold 0.2): initScrollReveal()에서 IntersectionObserver로 .reveal.visible 부여
   const handleScroll = () => {
     const scrollY = window.scrollY;
     if (scrollY >= CONFIG.headerScrollThreshold) {
@@ -290,12 +297,23 @@ const renderProjects = () => {
           ({ language }) => (language || 'Etc') === appState.selectedLanguage
         );
 
-  if (appState.projectsStatus === 'empty' || filtered.length === 0) {
+  if (appState.projectsStatus === 'empty') {
     dom.projectsGrid.innerHTML = '';
     dom.projectsStatus.innerHTML = `
       <div class="state-box">
         <p class="state-title">표시할 프로젝트가 없습니다</p>
-        <p class="state-detail">선택한 조건에 해당하는 공개 저장소가 아직 없습니다.</p>
+        <p class="state-detail">GitHub 계정에 공개된 원본 저장소가 아직 없습니다.</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (filtered.length === 0) {
+    dom.projectsGrid.innerHTML = '';
+    dom.projectsStatus.innerHTML = `
+      <div class="state-box">
+        <p class="state-title">선택한 언어(${escapeHtml(appState.selectedLanguage)})의 프로젝트가 없습니다</p>
+        <p class="state-detail">다른 언어 필터를 선택하거나 'All'로 전체 목록을 확인해 주세요.</p>
       </div>
     `;
     return;
@@ -346,8 +364,10 @@ const fetchGitHubProjects = async () => {
   const endpoint = `https://api.github.com/users/${CONFIG.githubUsername}/repos?sort=updated&per_page=12`;
 
   try {
+    // [1] 비동기 요청
     const response = await fetch(endpoint);
 
+    // [2] HTTP 오류 분기 (403 레이트 리밋 / 기타 비정상 상태 코드)
     if (response.status === 403) {
       throw new Error('GitHub API 시간당 요청 한도(60회)를 초과했습니다. 잠시 후 다시 시도해 주세요.');
     }
@@ -355,6 +375,7 @@ const fetchGitHubProjects = async () => {
       throw new Error(`서버 응답 오류가 발생했습니다. (HTTP ${response.status})`);
     }
 
+    // [3] 성공 응답 후처리 (포크 제외 후 빈 응답 vs 정상 목록 분기)
     const data = await response.json();
     const publicRepos = data.filter(({ fork }) => !fork);
 
@@ -366,6 +387,7 @@ const fetchGitHubProjects = async () => {
       appState.projectsStatus = 'success';
     }
   } catch (error) {
+    // [4] 예외 분기 (네트워크 오프라인 또는 위에서 throw된 HTTP 에러)
     appState.projectsStatus = 'error';
     appState.projectsError =
       error instanceof Error ? error.message : '네트워크 연결 상태를 확인해 주세요.';
@@ -376,6 +398,9 @@ const fetchGitHubProjects = async () => {
 
 // ============================================================================
 // 6. Contact Form Validation State -> Render
+// 검증 흐름: input(실시간) / submit(전체 제출 차단)
+//           -> validators[필드](필수값/정규식/최소길이)
+//           -> validateField()로 .invalid 클래스 + 인라인 에러 문구 + aria-invalid 갱신
 // ============================================================================
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
