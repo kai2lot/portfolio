@@ -2,6 +2,10 @@
 
 // ============================================================================
 // Configuration & Application State (Event -> State -> Render Pattern)
+// - 상태 분리 이유: UI 상태를 appState에 중앙 집중화하여 변경된 상태에 종속된
+//   렌더 함수(renderTheme/renderMenu/renderProjects)만 선택 호출(리렌더 제어)
+// - addEventListener 채택 이유: HTML과 JS 관심사 분리(유지보수성), 복수 리스너 및
+//   중복 등록 제어, 동적 요소 대상 이벤트 위임(Event Delegation) 지원
 // ============================================================================
 const CONFIG = {
   githubUsername: 'kai2lot',

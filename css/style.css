@@ -854,7 +854,14 @@ code {
 }
 
 /* ==========================================================================
-   Responsive Breakpoints (Tablet >= 768px, Desktop >= 1024px)
+   Responsive Breakpoints (Mobile-First: Tablet >= 768px, Desktop >= 1024px)
+   - 모바일 퍼스트 채택 이유:
+     1) 적응 우선(Progressive Enhancement): 좁은 모바일에서 단일 열 기본 UI 보장 후 확장
+     2) 성능 최적화: 모바일 브라우저가 데스크톱 스타일을 덮어쓰는(Override) 오버헤드 최소화
+     3) 진입점 단순화: min-width로 위에서 아래로 점진적 확장 규칙만 누적해 유지보수 용이
+   - Flexbox vs CSS Grid 분리 근거:
+     * Flexbox(1차원 축): 헤더 네비게이션·버튼 그룹·필터 바의 단일 축 정렬/여백 분배
+     * CSS Grid(2차원 격자): Projects/Skills/About의 행·열 동시 제어 및 auto-fit 자동 열 배치
    ========================================================================== */
 @media (min-width: 768px) {
   .section {
